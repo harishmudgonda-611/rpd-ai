@@ -27,5 +27,7 @@ jobs:
       - name: Test Module 05
         working-directory: modules/carousel-generator
         run: npm install && npm test
+      - name: Test render intelligence and asset security
+        run: npx tsx --test modules/render-intelligence/*.test.ts
       - name: Integration contract check
         run: node scripts/day01-integration-check.mjs
