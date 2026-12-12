@@ -13,7 +13,8 @@ export function getCloudAIConfigStatus(): { enabled: boolean; mode: 'zero_cost';
   }
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== 'https:' || !parsed.hostname || /^(localhost|127\\.|0\\.|10\\.|192\\.168\\.|169\\.254\\.|\\[::1\\])$/i.test(parsed.hostname)) {
+    const hostname = parsed.hostname.replace(/^\\[|\\]$/g, '');
+    if (parsed.protocol !== 'https:' || !hostname || isIP(hostname) !== 0 || hostname === 'localhost' || hostname.endsWith('.localhost') || hostname.endsWith('.local') || hostname.endsWith('.internal')) {
       return { enabled: false, mode: 'zero_cost', provider: 'none', reason: 'Cloud AI endpoint must be a public HTTPS host.' };
     }
   } catch {
