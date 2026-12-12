@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 export type CloudAIStatus = 'disabled' | 'ready' | 'completed' | 'unavailable';
 export type CloudAIReview = { status: CloudAIStatus; mode: 'zero_cost'; provider: 'openai_compatible_cloud' | 'none'; summary?: string; reason?: string };
 
