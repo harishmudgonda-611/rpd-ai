@@ -17,6 +17,8 @@ The app listens on port 8787. In production set RPD_ADMIN_TOKEN plus SUPABASE_UR
 
 ## RPD Agent OS
 
+The operating rules are defined in RPD_AGENT_CONSTITUTION.md.
+
 The bounded agent workflow reuses the existing extraction, qualification, creative and distribution engines.
 
 - POST /api/agents/queue with a JSON body containing candidateUrls to enqueue up to five HTTPS product URLs.
