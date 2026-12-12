@@ -14,6 +14,7 @@ import { upsertProduct, listProducts, publishProduct } from './products.js';
 import { importAffiliateCsv } from './affiliate-import.js';
 import { runAgentCycle } from '../modules/agent-os/cycle.js';
 import { enqueueAgentCandidates, getAgentQueueState, runAgentQueueBatch } from './agent-queue.js';
+import { getCloudAIConfigStatus } from '../modules/agent-os/cloud-ai.js';
 
 const json = (res: any, status: number, body: unknown) => {
   res.writeHead(status, {
@@ -427,6 +428,10 @@ export function createRPDServer() {
     } catch (error) {
       return json(res, 400, { ok: false, error: error instanceof Error ? error.message : 'Could not queue candidates' });
     }
+  }
+
+  if (req.method === 'GET' && req.url === '/api/agents/ai-status') {
+    return json(res, 200, { ok: true, cloudAI: getCloudAIConfigStatus() });
   }
 
   if (req.method === 'GET' && req.url === '/api/agents/status') {
