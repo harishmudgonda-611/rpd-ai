@@ -25,6 +25,7 @@ The bounded agent workflow reuses the existing extraction, qualification, creati
 - GET /api/agents/status to inspect pending, running and processed work.
 - POST /api/agents/run to process the next batch immediately.
 - GET /api/agents/ai-status to inspect cloud AI readiness without exposing credentials.
+- Open the **AI Agents** tab in the mobile dashboard to queue URLs, run the next batch, refresh queue counts and inspect candidate decisions/cloud review status. The dashboard never asks for or stores the cloud API key.
 - Optional cloud review is disabled by default. Enable it only with RPD_CLOUD_AI_CHAT_COMPLETIONS_URL, RPD_CLOUD_AI_MODEL, RPD_CLOUD_AI_API_KEY and RPD_CLOUD_AI_FREE_TIER_CONFIRMED=true. Use only an endpoint whose current usage is genuinely free; the adapter does not select paid providers or fall back to paid services.
 - The cloud adapter uses a generic OpenAI-compatible chat-completions contract, not a vendor SDK. Deterministic processing remains available when cloud AI is not configured or unavailable.
 - The server also processes a batch every 30 minutes while continuously running. Set RPD_AGENT_INTERVAL_MS to change the interval (minimum 60 seconds).
