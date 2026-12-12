@@ -1,7 +1,7 @@
 import { generateRPDFromUrl } from '../rpd-runtime/runtime.js';
 import { evaluateCandidate } from './decision-engine.js';
 export type AgentCycleItem = {
-  sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>; priorityRank: number;
+  sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>; priorityRank?: number;
   agentTrace: Array<{ agent: string; status: 'completed' | 'blocked'; summary: string }>;
   warnings: string[];
   campaignDraft: { hook: string; caption: string; carouselSlides: number; distributionDrafts: number } | null;
