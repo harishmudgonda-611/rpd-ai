@@ -5,6 +5,7 @@ export type AgentCycleItem = {
   sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>; priorityRank?: number;
   agentTrace: Array<{ agent: string; status: 'completed' | 'blocked'; summary: string }>;
   warnings: string[];
+  cloudAiReview: CloudAIReview;
   campaignDraft: { hook: string; caption: string; carouselSlides: number; distributionDrafts: number } | null;
 };
 export type AgentCycleResult = {
@@ -29,8 +30,13 @@ export async function runAgentCycle(candidateUrls: string[]): Promise<AgentCycle
         extractionConfidence: result.product.extraction.confidence, qualificationScore: result.qualification.score,
         warningCount: result.warnings.length,
       });
+      const cloudAiReview = await reviewCampaignWithCloudAI({
+        title: result.product.title.value, price: result.product.price.value, mrp: result.product.mrp.value,
+        platform: result.extractionIntelligence.platform, extractionConfidence: result.product.extraction.confidence,
+        qualificationScore: result.qualification.score, warnings: result.warnings,
+      });
       items.push({
-        sourceUrl, productTitle: result.product.title.value, decision,
+        sourceUrl, productTitle: result.product.title.value, decision, cloudAiReview,
         agentTrace: [
           { agent: 'Scout', status: 'completed', summary: 'Fetched the candidate URL and extracted available product facts.' },
           { agent: 'Verifier', status: decision.status === 'reject' ? 'blocked' : 'completed', summary: 'Checked extraction confidence, required facts, source support and warnings. Unverified facts remain unverified.' },
