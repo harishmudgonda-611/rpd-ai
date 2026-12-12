@@ -1,7 +1,7 @@
 import { generateRPDFromUrl } from '../rpd-runtime/runtime.js';
 import { evaluateCandidate } from './decision-engine.js';
 export type AgentCycleItem = {
-  sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>;
+  sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>; priorityRank: number;
   agentTrace: Array<{ agent: string; status: 'completed' | 'blocked'; summary: string }>;
   warnings: string[];
   campaignDraft: { hook: string; caption: string; carouselSlides: number; distributionDrafts: number } | null;
@@ -60,6 +60,8 @@ export async function runAgentCycle(candidateUrls: string[]): Promise<AgentCycle
       });
     }
   }
+  items.sort((a, b) => b.decision.score - a.decision.score);
+  items.forEach((item, index) => { item.priorityRank = index + 1; });
   return { status: 'completed', processed: items.length, items,
     policy: { autoPublishing: false, maxCandidatesPerCycle: 5, humanApprovalRequired: true } };
 }
