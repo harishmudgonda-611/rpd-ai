@@ -29,7 +29,7 @@ The bounded agent workflow reuses the existing extraction, qualification, creati
 - Optional cloud review is disabled by default. Enable it only with RPD_CLOUD_AI_CHAT_COMPLETIONS_URL, RPD_CLOUD_AI_MODEL, RPD_CLOUD_AI_API_KEY and RPD_CLOUD_AI_FREE_TIER_CONFIRMED=true. Use only an endpoint whose current usage is genuinely free; the adapter does not select paid providers or fall back to paid services.
 - The cloud adapter uses a generic OpenAI-compatible chat-completions contract, not a vendor SDK. Deterministic processing remains available when cloud AI is not configured or unavailable.
 - The server also processes a batch every 30 minutes while continuously running. Set RPD_AGENT_INTERVAL_MS to change the interval (minimum 60 seconds).
-- Queue state is stored in data/rpd-agent-queue.json. Use a host with persistent storage if running remotely.
+- Queue state uses the `rpd_agent_queue_state` Supabase table when Supabase is configured; local development falls back to `data/rpd-agent-queue.json`. Apply the updated `data/schema.sql` before deploying this change.
 - Agent processing prepares and scores campaign drafts. It never creates affiliate links, spends money, logs into accounts or publishes posts. Human approval is required.
 
 For hosted operation, configure HOST=0.0.0.0, RPD_ADMIN_TOKEN, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. A free host that sleeps cannot guarantee scheduled execution. Cloud AI is optional and has no default provider or API key. Product discovery currently starts from queued URLs; authorised affiliate feeds/APIs are not connected yet.
@@ -50,7 +50,7 @@ Set a strong RPD_ADMIN_TOKEN in .env, then run: docker compose up --build -d
 
 ## Supabase
 
-Run `data/schema.sql` in a Supabase SQL editor before production deployment. Products, affiliate links, projects, performance, clicks, orders, and learning signals use Supabase when configured. Local JSON is retained only as a development/self-hosted fallback; production requires Supabase.
+Run `data/schema.sql` in a Supabase SQL editor before production deployment. Products, affiliate links, projects, performance, clicks, orders, learning signals, and the agent queue use Supabase when configured. Local JSON is retained only as a development/self-hosted fallback; production requires Supabase.
 
 ## Deployment readiness
 
