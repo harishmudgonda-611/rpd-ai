@@ -30,7 +30,7 @@ All agent endpoints require the same admin authentication as other protected RPD
 ## Autonomous operation
 The server processes queued work every 30 minutes while its process is running. A batch handles at most five candidates sequentially. When Supabase is configured, queue state and results are stored in the `rpd_agent_queue_state` table and survive instance restarts. Local development falls back to `data/rpd-agent-queue.json`. Apply the updated `data/schema.sql` before hosted deployment. Work marked running for more than 15 minutes is recoverable after a restart.
 
-For unattended scheduled execution, the worker process must remain awake. Supabase preserves queued work across restarts, but a sleeping/free hosting service still cannot guarantee that the 30-minute timer will run on schedule.
+For unattended scheduled execution on a sleeping host, use the opt-in GitHub Actions workflow `.github/workflows/rpd-agent-scheduler.yml`. It runs every 30 minutes after the workflow is on the default branch and the repository variable `RPD_AGENT_SCHEDULER_ENABLED=true`, variable `RPD_BASE_URL`, and secret `RPD_ADMIN_TOKEN` are configured. It wakes the app by calling the protected run endpoint. The scheduler is disabled by default; manual dispatch is also available. Supabase preserves queued work across restarts.
 
 ## Autonomy boundaries
 - The cycle researches, scores, prepares drafts and reports exceptions without intermediate prompts.
