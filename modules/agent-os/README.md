@@ -10,17 +10,25 @@ This module adds a supervisory agent layer over the existing RPD extraction, qua
 - Quality Control: blocks weak or incomplete candidates.
 - Publisher: remains blocked; public posting requires explicit operator approval.
 
-## Run
-Send POST /api/agents/cycle with an authenticated JSON body:
-    {"candidateUrls":["https://www.example.com/product-a","https://www.example.com/product-b"]}
-The endpoint accepts up to five unique HTTPS URLs per cycle and processes them sequentially to limit load.
+## API
+- POST /api/agents/queue — enqueue one to five unique HTTPS product URLs.
+- GET /api/agents/status — inspect queue counts, recent results and last run.
+- POST /api/agents/run — process up to five pending candidates now.
+- POST /api/agents/cycle — run a one-off batch directly.
+
+All agent endpoints require the same admin authentication as other protected RPD APIs.
+
+## Autonomous operation
+The server processes queued work every 30 minutes while its process is running. A batch handles at most five candidates sequentially. Queue state and results are stored in data/rpd-agent-queue.json using the existing local storage adapter. Work marked running for more than 15 minutes is recoverable after a restart.
+
+For reliable unattended operation, the server must run continuously and its data directory must be persistent. A sleeping/free hosting service or a phone OS that suspends the process cannot guarantee scheduled execution.
 
 ## Autonomy boundaries
 - The cycle researches, scores, prepares drafts and reports exceptions without intermediate prompts.
 - It does not create affiliate links, spend money, log into accounts, place orders, or publish posts.
 - Price, MRP, discount, seller, colour variants and affiliate destination still require source verification.
 - A high score means ready for human review, not verified or approved.
-- The cycle currently runs on demand. A persistent queue, scheduled runner, durable run history, notification channel and authorised source integrations are separate deployment tasks.
+- Product discovery currently starts from URLs added to the queue. Automated discovery from affiliate feeds or approved marketplace APIs is not yet connected.
 - The existing RPD server requires production authentication and Supabase configuration as documented in the root README.
 
 This is a deterministic, auditable agent workflow. It is not an unrestricted autonomous general-purpose AI.
