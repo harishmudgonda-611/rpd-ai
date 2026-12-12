@@ -18,10 +18,10 @@ export function evaluateCandidate(input: CandidateSignals): CandidateDecision {
   const supported = Boolean(input.platform && SUPPORTED_MARKETPLACE.test(input.platform));
   const confident = input.extractionConfidence >= 0.75;
   const qualified = input.qualificationScore >= 60;
-  if (hasTitle) score += 15; else { reasons.push('Product title is missing.'); nextActions.push('Inspect the source listing and record the exact product title.'); }
+  if (hasTitle) score += 10; else { reasons.push('Product title is missing.'); nextActions.push('Inspect the source listing and record the exact product title.'); }
   if (hasPrice) score += 15; else { reasons.push('Current selling price is missing or invalid.'); nextActions.push('Verify the current selling price on the retailer listing.'); }
   if (hasMrp) score += 10; else { reasons.push('MRP is missing or invalid; discount claims must not be used.'); nextActions.push('Verify MRP or omit all discount claims.'); }
-  if (hasImages) score += 15; else { reasons.push('No usable product images were extracted.'); nextActions.push('Add genuine product images from the retailer listing.'); }
+  if (hasImages) score += 10; else { reasons.push('No usable product images were extracted.'); nextActions.push('Add genuine product images from the retailer listing.'); }
   if (supported) score += 10; else { reasons.push('Marketplace is not in the configured supported-source list.'); nextActions.push('Verify the source manually before using this product.'); }
   if (confident) score += 15; else { reasons.push('Extraction confidence is below the RPD threshold.'); nextActions.push('Check every extracted fact against the live listing.'); }
   if (qualified) score += 15; else { reasons.push('Product qualification score is below 60.'); nextActions.push('Review product value, offer evidence and image quality.'); }
