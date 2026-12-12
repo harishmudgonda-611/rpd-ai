@@ -1,4 +1,4 @@
-import { localRead, localWrite } from './storage.js';
+import { dbSelect, dbUpsert, localRead, localWrite, useSupabase } from './storage.js';
 import { runAgentCycle, type AgentCycleItem } from '../modules/agent-os/cycle.js';
 
 export type AgentQueueStatus = 'pending' | 'running' | 'processed';
@@ -12,9 +12,19 @@ const MAX_QUEUE = 50;
 let cycleRunning = false;
 
 async function readState(): Promise<AgentQueueState> {
+  if (useSupabase()) {
+    const rows = await dbSelect<{ state: AgentQueueState }>('rpd_agent_queue_state', '?id=eq.primary&select=state');
+    return rows[0]?.state ?? { items: [], lastRunAt: null };
+  }
   return localRead<AgentQueueState>(FILE, { items: [], lastRunAt: null });
 }
 async function writeState(state: AgentQueueState): Promise<void> {
+  if (useSupabase()) {
+    await dbUpsert('rpd_agent_queue_state', {
+      id: 'primary', state, updated_at: new Date().toISOString(),
+    }, 'id');
+    return;
+  }
   await localWrite(FILE, state);
 }
 export function validateAgentCandidateUrls(urls: unknown): string[] {
