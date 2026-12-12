@@ -15,6 +15,19 @@ RPD_ADMIN_TOKEN="$(openssl rand -hex 32)" npm start
 
 The app listens on port 8787. In production set RPD_ADMIN_TOKEN plus SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Protected APIs are intentionally unavailable when NODE_ENV=production without admin authentication, and production persistence fails fast if Supabase is not configured.
 
+## RPD Agent OS
+
+The bounded agent workflow reuses the existing extraction, qualification, creative and distribution engines.
+
+- POST /api/agents/queue with a JSON body containing candidateUrls to enqueue up to five HTTPS product URLs.
+- GET /api/agents/status to inspect pending, running and processed work.
+- POST /api/agents/run to process the next batch immediately.
+- The server also processes a batch every 30 minutes while continuously running. Set RPD_AGENT_INTERVAL_MS to change the interval (minimum 60 seconds).
+- Queue state is stored in data/rpd-agent-queue.json. Use a host with persistent storage if running remotely.
+- Agent processing prepares and scores campaign drafts. It never creates affiliate links, spends money, logs into accounts or publishes posts. Human approval is required.
+
+For hosted operation, configure HOST=0.0.0.0, RPD_ADMIN_TOKEN, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. A free host that sleeps cannot guarantee scheduled execution. Product discovery currently starts from queued URLs; authorised affiliate feeds/APIs are not connected yet.
+
 ## Docker
 
 cp .env.example .env
