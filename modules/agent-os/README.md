@@ -28,9 +28,9 @@ The strategic operating rules are defined in the repository root file RPD_AGENT_
 All agent endpoints require the same admin authentication as other protected RPD APIs.
 
 ## Autonomous operation
-The server processes queued work every 30 minutes while its process is running. A batch handles at most five candidates sequentially. Queue state and results are stored in data/rpd-agent-queue.json using the existing local storage adapter. Work marked running for more than 15 minutes is recoverable after a restart.
+The server processes queued work every 30 minutes while its process is running. A batch handles at most five candidates sequentially. When Supabase is configured, queue state and results are stored in the `rpd_agent_queue_state` table and survive instance restarts. Local development falls back to `data/rpd-agent-queue.json`. Apply the updated `data/schema.sql` before hosted deployment. Work marked running for more than 15 minutes is recoverable after a restart.
 
-For reliable unattended operation, the server must run continuously and its data directory must be persistent. A sleeping/free hosting service or a phone OS that suspends the process cannot guarantee scheduled execution.
+For unattended scheduled execution, the worker process must remain awake. Supabase preserves queued work across restarts, but a sleeping/free hosting service still cannot guarantee that the 30-minute timer will run on schedule.
 
 ## Autonomy boundaries
 - The cycle researches, scores, prepares drafts and reports exceptions without intermediate prompts.
