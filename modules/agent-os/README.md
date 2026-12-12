@@ -1,6 +1,6 @@
 # RPD Agent OS — bounded autonomous campaign cycle
 
-This module adds a supervisory agent layer over the existing RPD extraction, qualification, creative, rendering and distribution modules.
+The strategic operating rules are defined in the repository root file RPD_AGENT_CONSTITUTION.md. This module adds a supervisory agent layer over the existing RPD extraction, qualification, creative, rendering and distribution modules.
 
 ## Agent roles
 - Scout: retrieves candidate product pages through the existing extraction adapters.
