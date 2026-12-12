@@ -12,6 +12,7 @@ import { rateLimit, requireAdmin, requestId, readBody } from './security.js';
 import { createZip } from './zip.js';
 import { upsertProduct, listProducts, publishProduct } from './products.js';
 import { importAffiliateCsv } from './affiliate-import.js';
+import { runAgentCycle } from '../modules/agent-os/cycle.js';
 
 const json = (res: any, status: number, body: unknown) => {
   res.writeHead(status, {
@@ -400,6 +401,20 @@ export function createRPDServer() {
       return json(res, 200, { ok: true, revenue, recommendations, counts: { views: perfs.length, clicks: clicks.length, orders: orders.length } });
     } catch (error) {
       return json(res, 500, { ok: false, error: 'Failed to retrieve analytics summary' });
+    }
+  }
+
+  // Bounded RPD agent cycle: research, qualify, draft and report; never auto-publish.
+  if (req.method === 'POST' && req.url === '/api/agents/cycle') {
+    try {
+      const body = JSON.parse((await readBody(req, 64 * 1024)) || '{}');
+      if (!Array.isArray(body.candidateUrls) || body.candidateUrls.some((url: unknown) => typeof url !== 'string')) {
+        return json(res, 400, { ok: false, error: 'candidateUrls must be an array of HTTPS URL strings' });
+      }
+      const cycle = await runAgentCycle(body.candidateUrls);
+      return json(res, 200, { ok: true, cycle });
+    } catch (error) {
+      return json(res, 400, { ok: false, error: error instanceof Error ? error.message : 'Agent cycle failed' });
     }
   }
 
