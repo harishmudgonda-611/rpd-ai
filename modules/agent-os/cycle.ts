@@ -1,5 +1,6 @@
 import { generateRPDFromUrl } from '../rpd-runtime/runtime.js';
 import { evaluateCandidate } from './decision-engine.js';
+import { reviewCampaignWithCloudAI, type CloudAIReview } from './cloud-ai.js';
 export type AgentCycleItem = {
   sourceUrl: string; productTitle: string | null; decision: ReturnType<typeof evaluateCandidate>; priorityRank?: number;
   agentTrace: Array<{ agent: string; status: 'completed' | 'blocked'; summary: string }>;
@@ -56,7 +57,7 @@ export async function runAgentCycle(candidateUrls: string[]): Promise<AgentCycle
           { agent: 'Quality Control', status: 'blocked', summary: 'No downstream work was approved.' },
           { agent: 'Publisher', status: 'blocked', summary: 'Publishing is disabled.' },
         ],
-        warnings: [message], campaignDraft: null,
+        warnings: [message], cloudAiReview: { status: 'disabled', mode: 'zero_cost', provider: 'none', reason: 'Cloud review skipped because product extraction failed.' }, campaignDraft: null,
       });
     }
   }
