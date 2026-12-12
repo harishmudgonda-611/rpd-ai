@@ -12,6 +12,9 @@ import { rateLimit, requireAdmin, requestId, readBody } from './security.js';
 import { createZip } from './zip.js';
 import { upsertProduct, listProducts, publishProduct } from './products.js';
 import { importAffiliateCsv } from './affiliate-import.js';
+import { runAgentCycle } from '../modules/agent-os/cycle.js';
+import { enqueueAgentCandidates, getAgentQueueState, runAgentQueueBatch } from './agent-queue.js';
+import { getCloudAIConfigStatus } from '../modules/agent-os/cloud-ai.js';
 
 const json = (res: any, status: number, body: unknown) => {
   res.writeHead(status, {
@@ -403,6 +406,57 @@ export function createRPDServer() {
     }
   }
 
+  // Bounded RPD agent cycle: research, qualify, draft and report; never auto-publish.
+  if (req.method === 'POST' && req.url === '/api/agents/cycle') {
+    try {
+      const body = JSON.parse((await readBody(req, 64 * 1024)) || '{}');
+      if (!Array.isArray(body.candidateUrls) || body.candidateUrls.some((url: unknown) => typeof url !== 'string')) {
+        return json(res, 400, { ok: false, error: 'candidateUrls must be an array of HTTPS URL strings' });
+      }
+      const cycle = await runAgentCycle(body.candidateUrls);
+      return json(res, 200, { ok: true, cycle });
+    } catch (error) {
+      return json(res, 400, { ok: false, error: error instanceof Error ? error.message : 'Agent cycle failed' });
+    }
+  }
+
+  if (req.method === 'POST' && req.url === '/api/agents/queue') {
+    try {
+      const body = JSON.parse((await readBody(req, 64 * 1024)) || '{}');
+      const queued = await enqueueAgentCandidates(body.candidateUrls);
+      return json(res, 202, { ok: true, queued: queued.queued, skipped: queued.skipped });
+    } catch (error) {
+      return json(res, 400, { ok: false, error: error instanceof Error ? error.message : 'Could not queue candidates' });
+    }
+  }
+
+  if (req.method === 'GET' && req.url === '/api/agents/ai-status') {
+    return json(res, 200, { ok: true, cloudAI: getCloudAIConfigStatus() });
+  }
+
+  if (req.method === 'GET' && req.url === '/api/agents/status') {
+    try {
+      const state = await getAgentQueueState();
+      const counts = {
+        pending: state.items.filter((item) => item.status === 'pending').length,
+        running: state.items.filter((item) => item.status === 'running').length,
+        processed: state.items.filter((item) => item.status === 'processed').length,
+      };
+      return json(res, 200, { ok: true, counts, lastRunAt: state.lastRunAt, recent: state.items.slice(-20).reverse() });
+    } catch (error) {
+      return json(res, 500, { ok: false, error: 'Could not read agent status' });
+    }
+  }
+
+  if (req.method === 'POST' && req.url === '/api/agents/run') {
+    try {
+      const run = await runAgentQueueBatch();
+      return json(res, 200, { ok: true, run });
+    } catch (error) {
+      return json(res, 500, { ok: false, error: error instanceof Error ? error.message : 'Agent queue run failed' });
+    }
+  }
+
   return json(res, 404, { ok: false, error: 'Not found' });
 });
 }
@@ -417,11 +471,18 @@ export function startServer(port = Number(process.env.PORT ?? 8787), host = proc
     }
   });
 
+  const agentIntervalMs = Math.max(60_000, Number(process.env.RPD_AGENT_INTERVAL_MS ?? 30 * 60 * 1000));
+  const agentTimer = setInterval(() => {
+    void runAgentQueueBatch().catch((error) => console.error('RPD agent cycle failed:', error));
+  }, agentIntervalMs);
+  agentTimer.unref?.();
+
   const serverInstance = app.listen(port, host, () => {
     console.log(`RPD Product Intelligence listening on http://${host}:${port}`);
   });
 
   const shutdown = () => {
+    clearInterval(agentTimer);
     serverInstance.close(() => {
       process.exit(0);
     });

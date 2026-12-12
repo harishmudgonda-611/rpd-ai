@@ -125,3 +125,12 @@ alter table content_performance enable row level security;
 alter table affiliate_clicks enable row level security;
 alter table affiliate_orders enable row level security;
 alter table learning_signals enable row level security;
+
+
+-- Durable single-document queue for the bounded RPD agent worker.
+create table if not exists rpd_agent_queue_state (
+  id text primary key check (id = 'primary'),
+  state jsonb not null default '{"items":[],"lastRunAt":null}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table rpd_agent_queue_state enable row level security;
