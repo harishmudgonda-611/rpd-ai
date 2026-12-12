@@ -1,6 +1,6 @@
 # RPD Agent OS — bounded autonomous campaign cycle
 
-The strategic operating rules are defined in the repository root file RPD_AGENT_CONSTITUTION.md. This module adds a supervisory agent layer over the existing RPD extraction, qualification, creative, rendering and distribution modules.
+The strategic operating rules are defined in the repository root file RPD_AGENT_CONSTITUTION.md. No local LLM is used. This module adds a supervisory agent layer over the existing RPD extraction, qualification, creative, rendering and distribution modules.
 
 ## Agent roles
 - Scout: retrieves candidate product pages through the existing extraction adapters.
@@ -10,9 +10,18 @@ The strategic operating rules are defined in the repository root file RPD_AGENT_
 - Quality Control: blocks weak or incomplete candidates.
 - Publisher: remains blocked; public posting requires explicit operator approval.
 
+## Cloud AI (zero-cost policy)
+- Provider-agnostic adapter for public HTTPS endpoints implementing the OpenAI-compatible chat-completions contract.
+- Disabled by default. Requires endpoint, model, API key and explicit `RPD_CLOUD_AI_FREE_TIER_CONFIRMED=true`.
+- No vendor SDK, default provider, paid fallback or local inference.
+- If the cloud endpoint is not configured or is unavailable, deterministic extraction, qualification and content preparation continue.
+- Only product facts and extraction warnings are sent for an optional advisory review. Cloud output cannot approve publication.
+- The adapter cannot independently verify a provider's billing plan; configure the endpoint only when usage is genuinely free and disable billing/paid overages at the provider account.
+
 ## API
 - POST /api/agents/queue — enqueue one to five unique HTTPS product URLs.
 - GET /api/agents/status — inspect queue counts, recent results and last run.
+- GET /api/agents/ai-status — inspect cloud AI readiness without revealing secrets.
 - POST /api/agents/run — process up to five pending candidates now.
 - POST /api/agents/cycle — run a one-off batch directly.
 
