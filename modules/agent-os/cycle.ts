@@ -43,6 +43,7 @@ export async function runAgentCycle(candidateUrls: string[]): Promise<AgentCycle
           { agent: 'Strategist', status: 'completed', summary: 'Assigned evidence score ' + decision.score + '/100 and selected ' + decision.status + '.' },
           { agent: 'Creative', status: 'completed', summary: 'Prepared content and distribution drafts using the existing RPD generation pipeline.' },
           { agent: 'Quality Control', status: decision.status === 'ready_for_human_review' ? 'completed' : 'blocked', summary: decision.status === 'ready_for_human_review' ? 'Prepared for operator review; public release remains locked.' : 'Held or rejected because required evidence is incomplete.' },
+          { agent: 'Cloud AI Advisor', status: cloudAiReview.status === 'completed' ? 'completed' : 'blocked', summary: cloudAiReview.status === 'completed' ? 'Optional cloud review completed; advisory only.' : cloudAiReview.reason ?? 'Cloud AI disabled; deterministic workflow continued.' },
           { agent: 'Publisher', status: 'blocked', summary: 'Publishing is disabled until explicit human approval and a verified affiliate link exist.' },
         ],
         warnings: result.warnings,
