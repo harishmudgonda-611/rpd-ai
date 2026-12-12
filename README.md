@@ -19,16 +19,19 @@ The app listens on port 8787. In production set RPD_ADMIN_TOKEN plus SUPABASE_UR
 
 The operating rules are defined in RPD_AGENT_CONSTITUTION.md.
 
-The bounded agent workflow reuses the existing extraction, qualification, creative and distribution engines.
+The bounded agent workflow reuses the existing extraction, qualification, creative and distribution engines. Cloud reasoning is provider-agnostic through an OpenAI-compatible HTTPS adapter; local LLMs are not supported or used.
 
 - POST /api/agents/queue with a JSON body containing candidateUrls to enqueue up to five HTTPS product URLs.
 - GET /api/agents/status to inspect pending, running and processed work.
 - POST /api/agents/run to process the next batch immediately.
+- GET /api/agents/ai-status to inspect cloud AI readiness without exposing credentials.
+- Optional cloud review is disabled by default. Enable it only with RPD_CLOUD_AI_CHAT_COMPLETIONS_URL, RPD_CLOUD_AI_MODEL, RPD_CLOUD_AI_API_KEY and RPD_CLOUD_AI_FREE_TIER_CONFIRMED=true. Use only an endpoint whose current usage is genuinely free; the adapter does not select paid providers or fall back to paid services.
+- The cloud adapter uses a generic OpenAI-compatible chat-completions contract, not a vendor SDK. Deterministic processing remains available when cloud AI is not configured or unavailable.
 - The server also processes a batch every 30 minutes while continuously running. Set RPD_AGENT_INTERVAL_MS to change the interval (minimum 60 seconds).
 - Queue state is stored in data/rpd-agent-queue.json. Use a host with persistent storage if running remotely.
 - Agent processing prepares and scores campaign drafts. It never creates affiliate links, spends money, logs into accounts or publishes posts. Human approval is required.
 
-For hosted operation, configure HOST=0.0.0.0, RPD_ADMIN_TOKEN, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. A free host that sleeps cannot guarantee scheduled execution. Product discovery currently starts from queued URLs; authorised affiliate feeds/APIs are not connected yet.
+For hosted operation, configure HOST=0.0.0.0, RPD_ADMIN_TOKEN, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. A free host that sleeps cannot guarantee scheduled execution. Cloud AI is optional and has no default provider or API key. Product discovery currently starts from queued URLs; authorised affiliate feeds/APIs are not connected yet.
 
 ## Docker
 
