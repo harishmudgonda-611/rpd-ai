@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+data/projects
+data/bi
+modules/rpd-production/output
