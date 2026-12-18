@@ -9,7 +9,8 @@ const PORT = Number(process.env.PORT || 10000);
 const WORKER_TOKEN = process.env.RPD_WORKER_TOKEN || "";
 
 function authorized(req) {
-  if (!WORKER_TOKEN) return true;
+  // Never expose the browser automation endpoint without an explicit secret.
+  if (!WORKER_TOKEN) return false;
   return req.get("authorization") === `Bearer ${WORKER_TOKEN}`;
 }
 
