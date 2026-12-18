@@ -7,7 +7,7 @@ services:
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -33,4 +33,8 @@ services:
     branch: main
     dockerfilePath: ./browser-worker/Dockerfile
     dockerContext: ./browser-worker
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: RPD_WORKER_TOKEN
+        sync: false
